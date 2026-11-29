@@ -127,7 +127,7 @@ class MetaTagsApi implements Flushable
                 $this->addToMetaTags('title', 'title', [], false, Convert::raw2att($titleAsString));
                 $controller = Controller::curr();
                 $canonicalLink = '';
-                if ($controller && $controller->hasMethod('CanonicalLink')) {
+                if ($controller instanceof Controller && $controller->hasMethod('CanonicalLink')) {
                     $canonicalLink = $controller->CanonicalLink();
                 } elseif ($this->page->hasMethod('CanonicalLink')) {
                     $canonicalLink = $this->page->CanonicalLink();
@@ -141,7 +141,7 @@ class MetaTagsApi implements Flushable
                     $this->addToMetaTags('canonical', 'link', ['rel' => 'canonical', 'href' => Director::absoluteURL($canonicalLink)]);
                 }
 
-                if ($controller && $controller->hasMethod('AdjacentPaginationLinks')) {
+                if ($controller instanceof Controller && $controller->hasMethod('AdjacentPaginationLinks')) {
                     $adjacentLinks = $controller->AdjacentPaginationLinks();
                     if (!empty($adjacentLinks['Previous'])) {
                         $this->addToMetaTags('prev', 'link', ['rel' => 'prev', 'href' => Director::absoluteURL($adjacentLinks['Previous'])]);
@@ -231,9 +231,7 @@ class MetaTagsApi implements Flushable
             $add = $this->page->metatagsCacheKey();
         }
 
-        if (! isset($_SERVER['REQUEST_URI'])) {
-            $_SERVER['REQUEST_URI'] = '';
-        }
+        $_SERVER['REQUEST_URI'] ??= '';
 
         // if metatagsCacheKey returns false then it should not be cached.
         if (false !== $add) {
@@ -276,7 +274,7 @@ class MetaTagsApi implements Flushable
             $vars[$key] = is_scalar($value) ? substr((string) $value, 0, 100) : '';
         }
         ksort($vars);
-        $query = $vars ? '?' . http_build_query($vars) : '';
+        $query = $vars !== [] ? '?' . http_build_query($vars) : '';
 
         return md5(substr($path, 0, 500) . $query);
     }
@@ -307,7 +305,7 @@ class MetaTagsApi implements Flushable
             'og:description' => $metaDesc,
         ];
 
-        if ($shareImage && $shareImage->exists()) {
+        if ($shareImage instanceof Image && $shareImage->exists()) {
             $imageUrl = Convert::raw2att($shareImage->getAbsoluteURL());
             $tags['og:image'] = $imageUrl;
             $tags['og:image:secure_url'] = str_replace('http://', 'https://', $imageUrl);
@@ -355,7 +353,7 @@ class MetaTagsApi implements Flushable
             'url' => $metaUrl,
         ];
 
-        if ($shareImage && $shareImage->exists()) {
+        if ($shareImage instanceof Image && $shareImage->exists()) {
             $tags['image'] = Convert::raw2att($shareImage->getAbsoluteURL());
         }
 
@@ -418,9 +416,7 @@ class MetaTagsApi implements Flushable
 
     protected function shareImage(): ?Image
     {
-        if (! isset($this->shareImageCache[$this->page->ID])) {
-            $this->shareImageCache[$this->page->ID] = null;
-        }
+        $this->shareImageCache[$this->page->ID] ??= null;
 
         if (null === $this->shareImageCache[$this->page->ID]) {
             $this->addToShareImageCache('ShareOnFacebookImage');
