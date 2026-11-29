@@ -104,8 +104,19 @@ class MetaTagsApi implements Flushable
 
             if ($cacheKey !== '' && $cacheKey !== '0' && $cache->has($cacheKey)) {
                 // @property array $metatags
-                $this->metatags = unserialize((string) $cache->get($cacheKey));
+                // plain arrays only: never instantiate objects from cache data
+                $this->metatags = unserialize((string) $cache->get($cacheKey), ['allowed_classes' => false]);
                 if (! is_array($this->metatags)) {
+                    $this->metatags = [];
+                }
+
+                $hasObjects = false;
+                array_walk_recursive($this->metatags, static function ($value) use (&$hasObjects): void {
+                    if (is_object($value)) {
+                        $hasObjects = true;
+                    }
+                });
+                if ($hasObjects) {
                     $this->metatags = [];
                 }
             }
