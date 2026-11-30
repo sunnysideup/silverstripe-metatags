@@ -25,7 +25,8 @@
   "require": {
     "silverstripe/framework": "^6.3.10",
     "silverstripe/recipe-cms": "^6.0",
-    "bimthebam/silverstripe-web-app-manifest": "^2.0"
+    "bimthebam/silverstripe-web-app-manifest": "^2.0",
+    "sunnysideup/silverstripe-externalurlfield": "dev-main"
   },
   "extra": {
     "expose": [
@@ -35,13 +36,6 @@
   "autoload": {
     "psr-4": {
       "Sunnysideup\\MetaTags\\": "src/"
-    }
-  },
-  "yet-to-update": {
-    "sunnysideup/silverstripe-externalurlfield": {
-      "section": "require",
-      "current": "^5.0-dev",
-      "reason": "no-compatible-stable-release"
     }
   }
 }
