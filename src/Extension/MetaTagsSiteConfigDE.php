@@ -160,13 +160,17 @@ class MetaTagsSiteConfigDE extends Extension
 
     public function onRequireDefaultRecords()
     {
-        $faviconQuery = "SHOW COLUMNS FROM SiteConfig LIKE 'FaviconID'";
-        $webAppIconQuery = "SHOW COLUMNS FROM SiteConfig LIKE 'WebAppManifestIconID'";
+        // MySQL column names are case insensitive: only match 'FaviconID' exactly,
+        // so that a project's own 'FavIconID' (has_one FavIcon) is never dropped.
+        $columns = [];
+        foreach (DB::query('SHOW COLUMNS FROM "SiteConfig"') as $column) {
+            $columns[] = $column['Field'];
+        }
 
-        $faviconResult = DB::query($faviconQuery);
-        $webAppIconResult = DB::query($webAppIconQuery);
+        $hasFavicon = in_array('FaviconID', $columns, true);
+        $hasWebAppIcon = in_array('WebAppManifestIconID', $columns, true);
 
-        if ($faviconResult->numRecords() > 0 && $webAppIconResult->numRecords() > 0) {
+        if ($hasFavicon && $hasWebAppIcon) {
             DB::query(
                 '
                     UPDATE "SiteConfig"
